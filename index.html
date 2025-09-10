@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Observer Pattern & Pub-Sub Model</title>
+</head>
+<body>
+  <h1>Observer Pattern & Pub-Sub Model in JavaScript</h1>
+  <p>Check the console (<kbd>F12</kbd> → Console) to see the outputs.</p>
+
+  <script>
+    // ===============================
+    // OBSERVER PATTERN
+    // ===============================
+
+    // Subject (the thing being observed)
+    class Subject {
+      constructor() {
+        this.observers = [];
+      }
+
+      subscribe(observer) {
+        this.observers.push(observer);
+      }
+
+      unsubscribe(observer) {
+        this.observers = this.observers.filter(obs => obs !== observer);
+      }
+
+      notify(data) {
+        this.observers.forEach(observer => observer.update(data));
+      }
+    }
+
+    // Observer (listener)
+    class Observer {
+      constructor(name) {
+        this.name = name;
+      }
+
+      update(data) {
+        console.log(`${this.name} received update: ${data}`);
+      }
+    }
+
+    console.log("=== Observer Pattern Example ===");
+    const subject = new Subject();
+
+    const obs1 = new Observer("Observer 1");
+    const obs2 = new Observer("Observer 2");
+
+    subject.subscribe(obs1);
+    subject.subscribe(obs2);
+
+    subject.notify("Hello Observers!");
+    // Output:
+    // Observer 1 received update: Hello Observers!
+    // Observer 2 received update: Hello Observers!
+
+    subject.unsubscribe(obs1);
+    subject.notify("Second message");
+    // Output:
+    // Observer 2 received update: Second message
+
+
+    // ===============================
+    // PUB-SUB MODEL
+    // ===============================
+
+    // Event Bus (broker)
+    class EventBus {
+      constructor() {
+        this.events = {};
+      }
+
+      subscribe(event, callback) {
+        if (!this.events[event]) {
+          this.events[event] = [];
+        }
+        this.events[event].push(callback);
+      }
+
+      publish(event, data) {
+        if (this.events[event]) {
+          this.events[event].forEach(callback => callback(data));
+        }
+      }
+    }
+
+    console.log("\n=== Pub/Sub Model Example ===");
+    const bus = new EventBus();
+
+    // Subscribers
+    bus.subscribe("news", (data) => {
+      console.log("Subscriber 1 received:", data);
+    });
+
+    bus.subscribe("news", (data) => {
+      console.log("Subscriber 2 received:", data);
+    });
+
+    // Publisher
+    bus.publish("news", "Breaking News: JavaScript Rocks!");
+    // Output:
+    // Subscriber 1 received: Breaking News: JavaScript Rocks!
+    // Subscriber 2 received: Breaking News: JavaScript Rocks!
+  </script>
+</body>
+</html>
